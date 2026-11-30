@@ -926,7 +926,7 @@
           @endif
 
           <!-- Floating Wishlist -->
-          <button type="button" class="btn-floating-wishlist" onclick="toggleWishlist({{ $product->id }}, this)" title="Add to Wishlist">
+          <button type="button" class="btn-floating-wishlist" data-wishlist-product-id="{{ $product->id }}" onclick="toggleWishlist({{ $product->id }}, this)" title="Add to Wishlist">
             <i class="bi {{ $isWishlisted ? 'bi-heart-fill text-danger' : 'bi-heart' }}"></i>
           </button>
 
@@ -1114,7 +1114,7 @@
           </button>
         @endif
 
-        <button type="button" class="btn-action-outline" onclick="toggleWishlist({{ $product->id }}, this)">
+        <button type="button" class="btn-action-outline" data-wishlist-product-id="{{ $product->id }}" onclick="toggleWishlist({{ $product->id }}, this)">
           <i class="bi bi-heart"></i> Wishlist
         </button>
 

@@ -67,7 +67,7 @@
                   @csrf
                   <input type="hidden" name="product_id" value="{{ $item->product->id }}">
                   <input type="hidden" name="quantity" value="1">
-                  <button type="submit" class="btn-glamora" style="padding:8px 20px;font-size:0.75rem;border-radius:6px;">
+                  <button type="submit" class="wishlist-add-cart-btn btn-glamora" style="display:inline-flex !important;visibility:visible !important;opacity:1 !important;align-items:center;justify-content:center;padding:9px 20px;font-size:0.75rem;border-radius:6px;background:#142D4E;color:#fff;border:1px solid #142D4E;cursor:pointer;white-space:nowrap;">
                     <i class="bi bi-bag-plus me-1"></i> Add to Cart
                   </button>
                 </form>

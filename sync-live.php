@@ -17,6 +17,8 @@ $filesToUpload = [
     'resources/views/frontend/contact/index.blade.php',
     'resources/views/frontend/auth/login.blade.php',
     'resources/views/frontend/auth/register.blade.php',
+    'resources/views/frontend/auth/forgot-password.blade.php',
+    'resources/views/frontend/account/wishlist.blade.php',
     '.htaccess',
 ];
 

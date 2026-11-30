@@ -280,6 +280,59 @@
   .order-summary-box { position: static; margin-top: 24px; }
   .cart-heading-title { font-size: 1.8rem; }
 }
+@media (max-width: 767px) {
+  .cart-page-wrapper {
+    padding: 22px 0 210px;
+  }
+  .cart-heading-title {
+    font-size: 1.75rem;
+    line-height: 1.15;
+  }
+  .cart-breadcrumb {
+    margin-bottom: 18px;
+  }
+  .cart-mobile-card {
+    padding: 12px;
+    border-radius: 12px;
+  }
+  .cart-mobile-card > div:first-child {
+    align-items: flex-start !important;
+  }
+  .cart-mobile-card .flex-grow-1 {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    width: 0 !important;
+  }
+  .cart-mobile-card .cart-item-img-box {
+    width: 64px !important;
+    height: 72px !important;
+  }
+  .cart-mobile-card .cart-item-name {
+    display: block !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    line-height: 1.3;
+    font-size: 0.9rem;
+  }
+  .cart-mobile-card .cart-remove-btn {
+    flex: 0 0 32px;
+    margin-left: 4px !important;
+  }
+  .cart-mobile-card .cart-line-total {
+    font-size: 0.98rem;
+  }
+  .cart-mobile-list .btn-continue-shop {
+    padding: 8px 0;
+  }
+  .order-summary-box {
+    margin-bottom: 12px;
+    padding: 20px 16px;
+  }
+}
 @media (min-width: 992px) {
   .cart-mobile-list { display: none; }
 }
@@ -382,7 +435,7 @@
                   <img src="{{ $item['thumbnail'] }}" alt="{{ $item['name'] }}">
                 </div>
                 <div class="flex-grow-1 min-w-0">
-                  <a href="{{ route('product.show', $item['slug']) }}" class="cart-item-name text-truncate d-block">{{ $item['name'] }}</a>
+                  <a href="{{ route('product.show', $item['slug']) }}" class="cart-item-name d-block">{{ $item['name'] }}</a>
                   <div class="cart-unit-price mt-1">₹{{ number_format($item['price'], 0) }}</div>
                 </div>
                 <button type="button" class="cart-remove-btn ms-auto" onclick="removeFromCart('{{ $rowId }}')" title="Remove item">

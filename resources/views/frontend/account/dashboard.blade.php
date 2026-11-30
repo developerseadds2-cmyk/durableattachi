@@ -53,7 +53,7 @@
           <div class="d-flex align-items-center gap-2 gap-sm-3 ms-auto ms-sm-0">
             <span class="fw-700" style="color:var(--dsh-navy);">₨{{ number_format($order->total_amount, 2) }}</span>
             {!! $order->status_badge !!}
-            <a href="{{ route('account.orders.detail', $order->order_number) }}" class="btn btn-sm btn-outline-glamora" style="padding:4px 12px; font-size:0.75rem;">View</a>
+            <a href="{{ route('account.orders.detail', $order->order_number) }}" class="account-order-view-btn">View</a>
           </div>
         </div>
         @empty

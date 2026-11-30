@@ -15,7 +15,7 @@
     <div class="product-card-wish-top">
       @auth
       <button class="product-action-btn wishlist-btn {{ auth()->user()->wishlists()->where('product_id', $product->id)->exists() ? 'active' : '' }}"
-        onclick="toggleWishlist({{ $product->id }}, this)" title="Wishlist">
+        data-wishlist-product-id="{{ $product->id }}" onclick="toggleWishlist({{ $product->id }}, this)" title="Wishlist">
         <i class="bi {{ auth()->user()->wishlists()->where('product_id', $product->id)->exists() ? 'bi-heart-fill' : 'bi-heart' }}"></i>
       </button>
       @else
