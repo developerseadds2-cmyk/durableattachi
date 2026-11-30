@@ -35,7 +35,7 @@ class CheckoutController extends Controller
     {
         $validated = $request->validate([
             'billing_first_name' => 'required|string|max:100',
-            'billing_last_name'  => 'required|string|max:100',
+            'billing_last_name'  => 'nullable|string|max:100',
             'billing_email'      => 'required|email',
             'billing_phone'      => 'nullable|string|max:20',
             'billing_address'    => 'required|string|max:255',
@@ -52,6 +52,10 @@ class CheckoutController extends Controller
         if (empty($cart)) {
             return back()->with('error', 'Your cart is empty.');
         }
+
+        // The database column is legacy non-nullable, so keep an omitted
+        // optional last name as an empty string when creating the order.
+        $validated['billing_last_name'] = $validated['billing_last_name'] ?? '';
 
         DB::beginTransaction();
         try {

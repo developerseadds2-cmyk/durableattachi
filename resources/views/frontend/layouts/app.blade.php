@@ -2036,6 +2036,53 @@ nav p.small {
   }
 }
 
+.site-flash-message {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1000001;
+  max-width: 360px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 10px !important;
+  border: 1px solid transparent !important;
+  font-size: 0.9rem;
+  line-height: 1.35;
+  box-shadow: 0 8px 24px rgba(20,45,78,0.16) !important;
+}
+.site-flash-message.alert-success {
+  background: #d1fae5 !important;
+  border-color: #a7f3d0 !important;
+  color: #065f46 !important;
+}
+.site-flash-message.alert-danger {
+  background: #fee2e2 !important;
+  border-color: #fecaca !important;
+  color: #991b1b !important;
+}
+.site-flash-message .btn-close {
+  position: static;
+  margin-left: auto;
+  padding: 6px;
+  flex: 0 0 auto;
+  opacity: 0.65;
+}
+@media (max-width: 991px) {
+  .site-flash-message {
+    left: 12px;
+    right: 12px;
+    bottom: 78px;
+    top: auto;
+    max-width: none;
+    margin: 0;
+  }
+  body.has-sticky-cart .site-flash-message {
+    bottom: 190px;
+  }
+}
+
 /* Global Sticky Cart Summary Bar */
 .account-hero {
   background: linear-gradient(135deg, #142D4E 0%, #0F2137 100%);
@@ -2906,17 +2953,19 @@ body.has-sticky-cart {
 
 <!-- Flash Messages -->
 @if(session('success'))
-<div style="position:fixed;bottom:24px;right:24px;z-index:9999;max-width:360px;"
-     class="alert alert-success alert-dismissible shadow-lg border-0 rounded-3 animate__animated animate__fadeInUp" role="alert">
+<div class="site-flash-message alert alert-success alert-dismissible shadow-lg border-0 rounded-3 animate__animated animate__fadeInUp"
+     style="background:#d1fae5 !important;border:1px solid #a7f3d0 !important;color:#065f46 !important;opacity:1 !important;"
+     role="alert">
   <i class="bi bi-check-circle me-2"></i>{{ session('success') }}
-  <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  <button type="button" class="btn-close" aria-label="Close notification" onclick="this.closest('.site-flash-message').remove()"></button>
 </div>
 @endif
 @if(session('error'))
-<div style="position:fixed;bottom:24px;right:24px;z-index:9999;max-width:360px;"
-     class="alert alert-danger alert-dismissible shadow-lg border-0 rounded-3 animate__animated animate__fadeInUp" role="alert">
+<div class="site-flash-message alert alert-danger alert-dismissible shadow-lg border-0 rounded-3 animate__animated animate__fadeInUp"
+     style="background:#fee2e2 !important;border:1px solid #fecaca !important;color:#991b1b !important;opacity:1 !important;"
+     role="alert">
   <i class="bi bi-exclamation-circle me-2"></i>{{ session('error') }}
-  <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  <button type="button" class="btn-close" aria-label="Close notification" onclick="this.closest('.site-flash-message').remove()"></button>
 </div>
 @endif
 

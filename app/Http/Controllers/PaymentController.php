@@ -267,7 +267,7 @@ class PaymentController extends Controller
             // Update order
             $order->update([
                 'payment_status' => 'paid',
-                'order_status'   => 'confirmed',
+                'status'         => 'processing',
             ]);
 
             Payment::create([
@@ -284,7 +284,8 @@ class PaymentController extends Controller
             Session::forget('cart');
             Session::forget('pending_order_id');
 
-            return redirect()->route('checkout.success', $order->id)
+            // The success route resolves orders by order number, not database ID.
+            return redirect()->route('checkout.success', $order->order_number)
                 ->with('success', 'Payment successful! Your order has been placed.');
         }
 

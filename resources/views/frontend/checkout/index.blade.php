@@ -98,11 +98,33 @@
   border-radius: 12px;
   border: 1px solid #eef2f6;
   width: fit-content;
+  max-width: 100%;
 }
 .checkout-step-pill {
   display: flex;
   align-items: center;
   gap: 8px;
+  white-space: nowrap;
+}
+.checkout-step-badge {
+  flex-shrink: 0;
+}
+@media (max-width: 576px) {
+  .checkout-steps-bar {
+    width: 100%;
+    justify-content: space-between;
+    padding: 12px 14px;
+    gap: 6px;
+  }
+  .checkout-step-pill {
+    flex-direction: column;
+    text-align: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    white-space: normal;
+    line-height: 1.2;
+  }
+}
   font-size: 0.85rem;
   font-weight: 600;
   color: #94a3b8;
@@ -230,14 +252,17 @@
 .summary-items-scroll {
   max-height: 280px;
   overflow-y: auto;
-  padding-right: 6px;
+  overflow-x: hidden;
+  padding-right: 4px;
   margin-bottom: 18px;
 }
 .summary-item-row {
   display: flex;
-  gap: 14px;
+  gap: 12px;
   padding-bottom: 14px;
   margin-bottom: 14px;
+  width: 100%;
+  min-width: 0;
   border-bottom: 1px solid #f1f5f9;
   align-items: center;
 }
@@ -442,8 +467,8 @@
                 <input type="text" name="billing_first_name" class="form-control" value="{{ old('billing_first_name', auth()->user()->name ?? '') }}" required>
               </div>
               <div class="col-sm-6">
-                <label class="checkout-label">Last Name *</label>
-                <input type="text" name="billing_last_name" class="form-control" value="{{ old('billing_last_name') }}" required>
+                <label class="checkout-label">Last Name <span class="text-muted">(Optional)</span></label>
+                <input type="text" name="billing_last_name" class="form-control" value="{{ old('billing_last_name') }}">
               </div>
               <div class="col-sm-6">
                 <label class="checkout-label">Email Address *</label>

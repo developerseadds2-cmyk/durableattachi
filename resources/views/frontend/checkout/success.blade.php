@@ -12,24 +12,29 @@
   padding: 40px 32px;
   box-shadow: 0 4px 20px rgba(0,0,0,0.04);
 }
+.checkout-success-page {
+  min-height: 70vh;
+  background: #f8fafc;
+  padding-bottom: 180px;
+}
 .success-icon-wrap {
   width: 76px;
   height: 76px;
-  background: linear-gradient(135deg, var(--dsh-navy-light), var(--dsh-navy));
+  background: linear-gradient(135deg, #1f4068, #142d4e) !important;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   margin: 0 auto 20px;
   animation: scaleIn 0.5s ease;
-  box-shadow: 0 8px 24px rgba(45, 90, 39, 0.25);
+  box-shadow: 0 8px 24px rgba(20, 45, 78, 0.25);
 }
 .order-meta-box {
-  background: var(--pd-ice);
+  background: #f1f5f9;
   padding: 20px 16px;
   border-radius: 8px;
   margin: 28px 0;
-  border: 1px solid rgba(27,56,43,0.06);
+  border: 1px solid #e2e8f0;
 }
 .order-meta-item {
   text-align: center;
@@ -75,8 +80,36 @@
   align-items: center;
   justify-content: center;
 }
+.success-actions .btn-outline-glamora {
+  background: #ffffff !important;
+  color: #142D4E !important;
+  border: 1.5px solid #142D4E !important;
+  text-decoration: none !important;
+  box-shadow: 0 4px 12px rgba(20,45,78,0.08);
+  transition: all 0.2s ease;
+}
+.success-actions .btn-outline-glamora:hover {
+  background: #142D4E !important;
+  color: #ffffff !important;
+  border-color: #142D4E !important;
+  transform: translateY(-1px);
+}
 
+.success-order-item {
+  min-width: 0;
+}
+.success-order-item-info {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.success-order-item-name {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
 @media (max-width: 576px) {
+  .checkout-success-page {
+    padding: 8px 0 180px;
+  }
   .success-card {
     padding: 28px 16px;
     margin: 16px auto;
@@ -94,6 +127,20 @@
   .success-actions a {
     width: 100%;
   }
+  .success-order-item {
+    align-items: flex-start !important;
+    flex-wrap: wrap;
+  }
+  .success-order-item-info {
+    width: calc(100% - 78px);
+    flex: 1 1 calc(100% - 78px);
+  }
+  .success-order-item-price {
+    width: 100%;
+    padding-left: 78px;
+    text-align: left !important;
+    font-size: 0.9rem !important;
+  }
 }
 @keyframes scaleIn {
   from { transform: scale(0); opacity: 0; }
@@ -103,6 +150,7 @@
 @endpush
 
 @section('content')
+<div class="checkout-success-page">
 <div class="container-xl-custom py-4 py-md-5">
   <div class="success-card text-center">
 
@@ -146,18 +194,18 @@
         Items in This Order
       </h5>
       @foreach($order->items as $item)
-      <div class="d-flex justify-content-between align-items-center py-3 gap-3" style="border-bottom:1px solid #f2f5f1;">
-        <div class="d-flex align-items-center gap-3 flex-grow-1" style="min-width:0; overflow:hidden;">
+      <div class="success-order-item d-flex justify-content-between align-items-center py-3 gap-3" style="border-bottom:1px solid #f2f5f1;">
+        <div class="success-order-item-info d-flex align-items-center gap-3 flex-grow-1" style="min-width:0; overflow:hidden;">
           <img src="{{ $item->product?->primary_image ?: asset('uploads/placeholder.png') }}" class="success-item-img" alt="{{ $item->product_name }}">
           <div style="min-width:0; flex:1;">
-            <div class="fw-600 small text-dark" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35;">{{ $item->product_name }}</div>
+            <div class="success-order-item-name fw-600 small text-dark" style="line-height:1.35;">{{ $item->product_name }}</div>
             @if($item->variant_info)
               <div class="text-muted small" style="font-size:0.75rem;">{{ $item->variant_info }}</div>
             @endif
             <div class="text-muted small" style="font-size:0.75rem;">Qty: {{ $item->quantity }} × ₨{{ number_format($item->unit_price, 2) }}</div>
           </div>
         </div>
-        <div class="fw-700 text-nowrap text-end flex-shrink-0" style="color:var(--dsh-navy);font-size:0.95rem;">
+        <div class="success-order-item-price fw-700 text-nowrap text-end flex-shrink-0" style="color:var(--dsh-navy);font-size:0.95rem;">
           ₨{{ number_format($item->total_price, 2) }}
         </div>
       </div>
@@ -197,6 +245,7 @@
     </div>
 
   </div>
+</div>
 </div>
 @endsection
 
