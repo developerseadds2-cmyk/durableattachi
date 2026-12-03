@@ -11,7 +11,7 @@ class Product extends Model
     use HasFactory;
 
     protected $fillable = [
-        'category_id', 'brand_id', 'color_id', 'size_id', 'name', 'slug', 'sku', 'short_description',
+        'category_id', 'brand_id', 'color_id', 'color_variants', 'size_id', 'size_variants', 'name', 'slug', 'sku', 'short_description',
         'description', 'price', 'sale_price', 'cost_price', 'stock_quantity',
         'low_stock_threshold', 'weight', 'material', 'capacity', 'dimensions', 'warranty_details',
         'product_warranty', 'manufacturer_details', 'tax_rate', 'hsn_code',
@@ -28,6 +28,8 @@ class Product extends Model
         'is_featured'    => 'boolean',
         'is_new_arrival' => 'boolean',
         'is_best_seller' => 'boolean',
+        'size_variants'  => 'array',
+        'color_variants' => 'array',
     ];
 
     protected static function boot()

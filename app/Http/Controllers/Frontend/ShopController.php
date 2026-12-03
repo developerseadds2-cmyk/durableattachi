@@ -17,10 +17,10 @@ class ShopController extends Controller
         $this->applyFilters($query, $request);
 
         $products   = $query->paginate(12)->withQueryString();
-        $categories = Category::active()->whereNull('parent_id')->with('children')->withCount('products')->get();
-        $brands     = Brand::where('status', true)->withCount('products')->get();
-        $colors     = \App\Models\Color::where('status', true)->withCount('products')->get();
-        $sizes      = \App\Models\Size::where('status', true)->withCount('products')->get();
+        $categories = Category::active()->whereNull('parent_id')->whereHas('products', fn($q) => $q->active())->with('children')->withCount(['products' => fn($q) => $q->active()])->get();
+        $brands     = Brand::where('status', true)->whereHas('products', fn($q) => $q->active())->withCount(['products' => fn($q) => $q->active()])->get();
+        $colors     = \App\Models\Color::where('status', true)->whereHas('products', fn($q) => $q->active())->withCount(['products' => fn($q) => $q->active()])->get();
+        $sizes      = \App\Models\Size::where('status', true)->whereHas('products', fn($q) => $q->active())->withCount(['products' => fn($q) => $q->active()])->get();
         $priceRange = ['min' => 0, 'max' => Product::active()->max('price') ?? 50000];
 
         if ($request->ajax()) {

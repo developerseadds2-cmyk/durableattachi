@@ -42,7 +42,11 @@
 
     <!-- Color Swatches Row (Above reviews & stars) -->
     <div class="card-color-swatches mb-1 mt-1">
-      @if($product->color)
+      @if(!empty($product->color_variants) && is_array($product->color_variants))
+        @foreach($product->color_variants as $cIdx => $cVar)
+          <span class="card-color-bubble {{ $cIdx === 0 ? 'active' : '' }}" style="background:{{ $cVar['code'] ?? '#4a5568' }};" title="{{ $cVar['name'] }}"></span>
+        @endforeach
+      @elseif($product->color)
         <span class="card-color-bubble active" style="background:{{ $product->color->code ?: '#4a5568' }};" title="{{ $product->color->name }}"></span>
       @else
         <span class="card-color-bubble active" style="background:#8c9096;"></span>

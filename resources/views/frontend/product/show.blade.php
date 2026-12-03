@@ -941,7 +941,15 @@
         </div>
 
         <!-- Thumbnails strip -->
-        @if($product->images->count() > 0)
+        @if(!empty($product->color_variants) && !empty($product->color_variants[0]['images']))
+        <div class="detail-thumb-strip" id="thumbStrip">
+          @foreach($product->color_variants[0]['images'] as $idx => $imgUrl)
+            <div class="detail-thumb-box {{ $idx === 0 ? 'active' : '' }}" onclick="changeImage(this, '{{ $imgUrl }}', {{ $idx }})">
+              <img src="{{ $imgUrl }}" alt="Thumbnail">
+            </div>
+          @endforeach
+        </div>
+        @elseif($product->images->count() > 0)
         <div class="detail-thumb-strip" id="thumbStrip">
           <div class="detail-thumb-box active" onclick="changeImage(this, '{{ $product->thumbnail_url }}', 0)">
             <img src="{{ $product->thumbnail_url }}" alt="Thumbnail">
@@ -1065,20 +1073,50 @@
         </div>
       </div>
 
-      <!-- Color Display (Shows ONLY the product's assigned color) -->
-      @if($product->color)
+      <!-- Color Display (Shows color variants if available, else single assigned color) -->
+      @if(!empty($product->color_variants) && is_array($product->color_variants))
       <div class="mb-3">
-        <div class="fw-bold small text-dark mb-1">Color: <span class="fw-600 text-primary">{{ $product->color->name }}</span></div>
+        <div class="fw-bold small text-dark mb-1">Color: <span class="fw-600 text-primary" id="selectedColorName">{{ $product->color_variants[0]['name'] ?? '' }}</span></div>
+        <div class="color-swatch-list mb-0">
+          @foreach($product->color_variants as $cIdx => $cVar)
+            <span class="color-bubble {{ $cIdx === 0 ? 'active' : '' }}"
+              style="background:{{ $cVar['code'] ?? '#142D4E' }};"
+              title="{{ $cVar['name'] }}"
+              data-color="{{ $cVar['name'] }}"
+              data-images='@json($cVar['images'] ?? [])'
+              onclick="selectColorVariant(this)"></span>
+          @endforeach
+        </div>
+      </div>
+      @elseif($product->color)
+      <div class="mb-3">
+        <div class="fw-bold small text-dark mb-1">Color: <span class="fw-600 text-primary" id="selectedColorName">{{ $product->color->name }}</span></div>
         <div class="color-swatch-list mb-0">
           <span class="color-bubble active" style="background:{{ $product->color->code ?: '#142D4E' }};" title="{{ $product->color->name }}"></span>
         </div>
       </div>
       @endif
 
-      <!-- Size Display (Shows product's size or capacity) -->
-      @if($product->size)
+      <!-- Size Display (Shows product's size variations or single size/capacity) -->
+      @if(!empty($product->size_variants) && is_array($product->size_variants))
       <div class="mb-3">
-        <div class="fw-bold small text-dark mb-1">Size: <span class="fw-600 text-dark">{{ $product->size->name }}</span></div>
+        <div class="fw-bold small text-dark mb-1">Size: <span class="fw-600 text-dark" id="selectedSizeLabel">{{ $product->size_variants[0]['size'] ?? '' }}</span></div>
+        <div class="size-pill-list mb-0">
+          @foreach($product->size_variants as $vIdx => $variant)
+            <button type="button"
+              class="size-pill {{ $vIdx === 0 ? 'active' : '' }}"
+              data-size="{{ $variant['size'] }}"
+              data-price="{{ $variant['price'] }}"
+              data-sale-price="{{ $variant['sale_price'] ?? '' }}"
+              onclick="selectSizeVariant(this)">
+              {{ $variant['size'] }}
+            </button>
+          @endforeach
+        </div>
+      </div>
+      @elseif($product->size)
+      <div class="mb-3">
+        <div class="fw-bold small text-dark mb-1">Size: <span class="fw-600 text-dark" id="selectedSizeLabel">{{ $product->size->name }}</span></div>
         <div class="size-pill-list mb-0">
           <button type="button" class="size-pill active">
             {{ $product->size->name }} @if($product->size->code)({{ $product->size->code }})@endif
@@ -1150,8 +1188,8 @@
             @if($product->brand)<tr><th class="text-muted" width="40%">Brand</th><td class="fw-600">{{ $product->brand->name }}</td></tr>@endif
             <tr><th class="text-muted" width="40%">Product Name</th><td class="fw-600">{{ $product->name }}</td></tr>
             @if($product->category)<tr><th class="text-muted">Category</th><td class="fw-600">{{ $product->category->name }}</td></tr>@endif
-            @if($product->color)<tr><th class="text-muted">Color</th><td class="fw-600">{{ $product->color->name }}</td></tr>@endif
-            @if($product->size)<tr><th class="text-muted">Size</th><td class="fw-600">{{ $product->size->name }}</td></tr>@endif
+            @if($product->color)<tr><th class="text-muted">Color</th><td class="fw-600" id="specColorVal">{{ !empty($product->color_variants) ? ($product->color_variants[0]['name'] ?? $product->color->name) : $product->color->name }}</td></tr>@endif
+            @if($product->size)<tr><th class="text-muted">Size</th><td class="fw-600" id="specSizeVal">{{ !empty($product->size_variants) ? ($product->size_variants[0]['size'] ?? $product->size->name) : $product->size->name }}</td></tr>@endif
             @if($product->material)<tr><th class="text-muted">Material</th><td class="fw-600">{{ $product->material }}</td></tr>@endif
           </table>
         </div>
@@ -1411,15 +1449,84 @@ function selectColorBubble(name, el) {
   document.getElementById('selectedColorName').textContent = name;
 }
 
-function selectSizePill(label, el) {
+let selectedColorVariant = @json(!empty($product->color_variants) && is_array($product->color_variants) ? ($product->color_variants[0]['name'] ?? null) : null);
+
+function selectColorVariant(el) {
+  document.querySelectorAll('.color-bubble').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  const colorName = el.dataset.color;
+  selectedColorVariant = colorName;
+  const lbl = document.getElementById('selectedColorName');
+  if (lbl) lbl.textContent = colorName;
+  const specColor = document.getElementById('specColorVal');
+  if (specColor) specColor.textContent = colorName;
+
+  try {
+    const imgs = JSON.parse(el.dataset.images || '[]');
+    if (Array.isArray(imgs) && imgs.length > 0) {
+      galleryImages.length = 0;
+      imgs.forEach(u => galleryImages.push(u));
+      currentGalleryIndex = 0;
+      const mainImg = document.getElementById('mainImg');
+      if (mainImg) mainImg.src = imgs[0];
+      const strip = document.getElementById('thumbStrip');
+      if (strip) {
+        strip.innerHTML = imgs.map((u, idx) => `
+          <div class="detail-thumb-box ${idx === 0 ? 'active' : ''}" onclick="changeImage(this, '${u}', ${idx})">
+            <img src="${u}" alt="Thumbnail">
+          </div>
+        `).join('');
+      }
+    }
+  } catch (e) {}
+}
+
+let selectedSizeVariant = @json(!empty($product->size_variants) && is_array($product->size_variants) ? ($product->size_variants[0]['size'] ?? null) : null);
+
+function selectSizeVariant(el) {
   document.querySelectorAll('.size-pill').forEach(p => p.classList.remove('active'));
   el.classList.add('active');
-  document.getElementById('selectedSizeLabel').textContent = label;
+  const size = el.dataset.size;
+  const price = parseFloat(el.dataset.price || 0);
+  const salePrice = el.dataset.salePrice ? parseFloat(el.dataset.salePrice) : null;
+  selectedSizeVariant = size;
+
+  const lbl = document.getElementById('selectedSizeLabel');
+  if (lbl) lbl.textContent = size;
+  const specSize = document.getElementById('specSizeVal');
+  if (specSize) specSize.textContent = size;
+
+  const currentPrice = (salePrice && salePrice < price) ? salePrice : price;
+  const formattedCurrent = '₹' + currentPrice.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const formattedMrp = '₹' + price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  const mainPriceEl = document.querySelector('.price-main');
+  if (mainPriceEl) mainPriceEl.textContent = formattedCurrent;
+
+  const mrpEl = document.querySelector('.price-mrp');
+  if (mrpEl) mrpEl.textContent = (salePrice && salePrice < price) ? formattedMrp : '';
+
+  const saveEl = document.querySelector('.badge-save');
+  if (saveEl) {
+    if (salePrice && salePrice < price) {
+      const pct = Math.round(((price - salePrice) / price) * 100);
+      saveEl.textContent = `Save ${pct}%`;
+      saveEl.style.display = 'inline-block';
+    } else {
+      saveEl.style.display = 'none';
+    }
+  }
+
+  const stickyPriceEl = document.querySelector('.sticky-prod-price span:first-child');
+  if (stickyPriceEl) stickyPriceEl.textContent = formattedCurrent;
 }
 
 function handleAddToCart() {
   const qty = parseInt(document.getElementById('qtyInput').value) || 1;
-  addToCart({{ $product->id }}, qty);
+  const attrs = {};
+  if (selectedSizeVariant) attrs.size = selectedSizeVariant;
+  if (selectedColorVariant) attrs.color = selectedColorVariant;
+  addToCart({{ $product->id }}, qty, attrs);
 }
 
 function switchDetailTab(tabKey, btnEl) {

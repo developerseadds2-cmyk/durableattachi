@@ -20,6 +20,7 @@ $filesToUpload = [
     'resources/views/frontend/auth/forgot-password.blade.php',
     'resources/views/frontend/auth/reset-password.blade.php',
     'app/Http/Controllers/Frontend/CheckoutController.php',
+    'app/Http/Controllers/Frontend/ShopController.php',
     'app/Http/Controllers/PaymentController.php',
     'resources/views/frontend/checkout/index.blade.php',
     'resources/views/frontend/checkout/success.blade.php',
